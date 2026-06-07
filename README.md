@@ -37,12 +37,20 @@ Manage appointments and trigger the recovery flow.
 
 ![Dashboard](./docs/ui_dashboard2.png)
 
+![Dashboard](./docs/mobile_1.png)
+![Dashboard](./docs/mobile_2.png)
+
+
+
 ### Insights
 
 Get insights into recovered appointments and saved time. 
 
 ![Insights](./docs/ui_insights.png)
 
+![Dashboard](./docs/ai_1.png)
+![Dashboard](./docs/ai_2.png)
+Comparing Agents too!
 ---
 
 ## Getting started
