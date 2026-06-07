@@ -30,6 +30,19 @@ Cancellations of appointments lead to empty slots that lead to unused time, lead
 - Run locally (see "Getting started" below).
 - The scriptable live call flow (Person 1 does not pick up → Person 2 declines → Person 3 accepts → Person 1 callback "already taken") is described under "Live Call Demo".
 
+
+### Dashboard
+
+Manage appointments and trigger the recovery flow.
+
+![Dashboard](./docs/ui_dashboard2.png)
+
+### Insights
+
+Get insights into recovered appointments and saved time. 
+
+![Insights](./docs/ui_insights.png)
+
 ---
 
 ## Getting started
