@@ -1,0 +1,32 @@
+[project]
+name = "recoveryjet"
+version = "0.1.0"
+description = "RecoveryJet backend — appointment recovery API (START Hack)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "scikit-learn>=1.5",
+    "numpy>=2.0",
+    "joblib>=1.4",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "httpx>=0.28",
+    "pytest>=8.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

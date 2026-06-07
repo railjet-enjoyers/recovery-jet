@@ -1,0 +1,70 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # Host port 5433 to avoid clashing with a native Windows PostgreSQL on 5432.
+      - "5433:5432"
+    volumes:
+      # Postgres 18 stores data in a version-specific subdir; mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    command: ["uv", "run", "--no-sync", "python", "db/migrate.py"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  frontend:
+    # Build step: compiles the Vite/React client into the shared `clientdist`
+    # volume, which the api service then serves. Runs once and exits.
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./client:/app
+      - /app/node_modules          # keep container deps out of the host bind mount
+      - clientdist:/app/dist        # build output -> shared volume
+    command: sh -c "npm ci && npm run build"
+    restart: "no"
+
+  api:
+    build: .
+    # Load the full .env (demo candidate phones, webhook secret, extra agents …).
+    # The explicit `environment:` below overrides what must differ inside the
+    # container (DB host, dist dir, the FROM_NUMBER alias).
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      CLIENT_DIST_DIR: /srv/client/dist
+      FONIO_API_KEY: ${FONIO_API_KEY}
+      FONIO_AGENT_ID: ${FONIO_AGENT_ID}
+      FROM_NUMBER: ${FONIO_FROM_NUMBER}
+    ports:
+      - "8000:8000"
+    volumes:
+      # Built frontend produced by the `frontend` service; served by the API.
+      - clientdist:/srv/client/dist:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      frontend:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  clientdist:
